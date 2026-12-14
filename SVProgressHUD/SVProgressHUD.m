@@ -1387,16 +1387,14 @@ static const CGFloat SVProgressHUDLabelSpacing = 8.0f;
     
 - (UIWindow *)frontWindow {
 #if !defined(SV_APP_EXTENSIONS)
-    NSEnumerator *frontToBackWindows = [UIApplication.sharedApplication.windows reverseObjectEnumerator];
-    for (UIWindow *window in frontToBackWindows) {
-        BOOL windowOnMainScreen = window.screen == UIScreen.mainScreen;
-        BOOL windowIsVisible = !window.hidden && window.alpha > 0;
-        BOOL windowLevelSupported = (window.windowLevel >= UIWindowLevelNormal && window.windowLevel <= self.maxSupportedWindowLevel);
-        BOOL windowKeyWindow = window.isKeyWindow;
-			
-        if(windowOnMainScreen && windowIsVisible && windowLevelSupported && windowKeyWindow) {
-            return window;
-        }
+    // 与 HUD 尺寸计算使用同一窗口来源，避免 Scene 的 screen 与 mainScreen 不同而被过滤。
+    UIWindow *window = [SVProgressHUD mainWindow];
+    BOOL windowIsVisible = !window.hidden && window.alpha > 0;
+    BOOL windowLevelSupported = (window.windowLevel >= UIWindowLevelNormal && window.windowLevel <= self.maxSupportedWindowLevel);
+    BOOL windowKeyWindow = window.isKeyWindow;
+
+    if(windowIsVisible && windowLevelSupported && windowKeyWindow) {
+        return window;
     }
 #endif
     return nil;
